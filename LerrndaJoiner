@@ -1,0 +1,232 @@
+local Players = game:GetService("Players")
+local TeleportService = game:GetService("TeleportService")
+local HttpService = game:GetService("HttpService")
+local UserInputService = game:GetService("UserInputService")
+local Debris = game:GetService("Debris")
+local StarterGui = game:GetService("StarterGui")
+local RunService = game:GetService("RunService")
+
+local lp = Players.LocalPlayer
+
+-- Notificação
+local function s(ids)
+    pcall(function()
+        local snd = Instance.new("Sound")
+        snd.SoundId = ids
+        snd.Volume = 0.767
+        snd.RollOffMaxDistance = 0
+        snd.Parent = workspace
+        snd:Play()
+        Debris:AddItem(snd, 4)
+    end)
+end
+
+local function n(title, text, dur)
+    s("rbxassetid://117653664939966")
+    StarterGui:SetCore("SendNotification", { Title = title, Text = text, Duration = dur or 4 })
+end
+
+-- Billboard "Lennranda User" na cabeça
+local function criarBillboard()
+    local character = lp.Character or lp.CharacterAdded:Wait()
+    local head = character:WaitForChild("Head")
+
+    -- Remove se já existir
+    local old = head:FindFirstChild("LennrandaBB")
+    if old then old:Destroy() end
+
+    local bb = Instance.new("BillboardGui")
+    bb.Name = "LennrandaBB"
+    bb.Size = UDim2.new(0, 180, 0, 40)
+    bb.StudsOffset = Vector3.new(0, 2.5, 0)
+    bb.AlwaysOnTop = true
+    bb.Parent = head
+
+    -- Fundo escuro arredondado
+    local bg = Instance.new("Frame", bb)
+    bg.Size = UDim2.new(1, 0, 1, 0)
+    bg.BackgroundColor3 = Color3.fromRGB(15, 15, 15)
+    bg.BackgroundTransparency = 0.3
+    bg.BorderSizePixel = 0
+    Instance.new("UICorner", bg).CornerRadius = UDim.new(0, 8)
+
+    local uiStroke = Instance.new("UIStroke", bg)
+    uiStroke.Color = Color3.fromRGB(180, 180, 255)
+    uiStroke.Thickness = 1.2
+    uiStroke.Transparency = 0.3
+
+    -- Texto
+    local label = Instance.new("TextLabel", bg)
+    label.Size = UDim2.new(1, 0, 1, 0)
+    label.BackgroundTransparency = 1
+    label.Text = "Lennranda User"
+    label.Font = Enum.Font.GothamBold
+    label.TextSize = 15
+    label.TextColor3 = Color3.fromRGB(255, 255, 255)
+    label.TextStrokeTransparency = 0.5
+    label.TextStrokeColor3 = Color3.fromRGB(120, 120, 255)
+end
+
+-- Cria ao spawnar
+criarBillboard()
+lp.CharacterAdded:Connect(criarBillboard)
+
+-- GUI principal
+local ScreenGui = Instance.new("ScreenGui")
+ScreenGui.Name = "Lennranda"
+ScreenGui.IgnoreGuiInset = true
+ScreenGui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+ScreenGui.ResetOnSpawn = false
+ScreenGui.Parent = game.CoreGui
+
+local Frame = Instance.new("Frame", ScreenGui)
+Frame.Name = "Main"
+Frame.Size = UDim2.new(0, 180, 0, 75)
+Frame.Position = UDim2.new(0.5, -90, 0.5, -37)
+Frame.BackgroundColor3 = Color3.fromRGB(30, 30, 30)
+Frame.BackgroundTransparency = 0.25
+Frame.BorderSizePixel = 0
+Frame.Active = true
+
+Instance.new("UICorner", Frame).CornerRadius = UDim.new(0, 10)
+
+local stroke = Instance.new("UIStroke", Frame)
+stroke.Color = Color3.fromRGB(120, 120, 120)
+stroke.Thickness = 1
+stroke.Transparency = 0.5
+
+local LabelLenn = Instance.new("TextLabel", Frame)
+LabelLenn.Text = "Lenn"
+LabelLenn.Font = Enum.Font.GothamBold
+LabelLenn.TextSize = 18
+LabelLenn.TextColor3 = Color3.fromRGB(220, 220, 220)
+LabelLenn.BackgroundTransparency = 1
+LabelLenn.Position = UDim2.new(0, 10, 0, 6)
+LabelLenn.Size = UDim2.new(0, 55, 0, 22)
+LabelLenn.TextXAlignment = Enum.TextXAlignment.Left
+
+local LabelRanda = Instance.new("TextLabel", Frame)
+LabelRanda.Text = "randa"
+LabelRanda.Font = Enum.Font.Gotham
+LabelRanda.TextSize = 18
+LabelRanda.TextColor3 = Color3.fromRGB(160, 160, 160)
+LabelRanda.BackgroundTransparency = 1
+LabelRanda.Position = UDim2.new(0, 52, 0, 6)
+LabelRanda.Size = UDim2.new(0, 80, 0, 22)
+LabelRanda.TextXAlignment = Enum.TextXAlignment.Left
+
+local Divider = Instance.new("Frame", Frame)
+Divider.Size = UDim2.new(1, -20, 0, 1)
+Divider.Position = UDim2.new(0, 10, 0, 32)
+Divider.BackgroundColor3 = Color3.fromRGB(120, 120, 120)
+Divider.BackgroundTransparency = 0.6
+Divider.BorderSizePixel = 0
+
+local JoinBtn = Instance.new("TextButton", Frame)
+JoinBtn.Text = "Joiner"
+JoinBtn.Font = Enum.Font.GothamSemibold
+JoinBtn.TextSize = 15
+JoinBtn.TextColor3 = Color3.fromRGB(230, 230, 230)
+JoinBtn.Size = UDim2.new(1, -20, 0, 28)
+JoinBtn.Position = UDim2.new(0, 10, 0, 38)
+JoinBtn.BackgroundColor3 = Color3.fromRGB(55, 55, 55)
+JoinBtn.BackgroundTransparency = 0.2
+JoinBtn.BorderSizePixel = 0
+JoinBtn.AutoButtonColor = false
+
+Instance.new("UICorner", JoinBtn).CornerRadius = UDim.new(0, 7)
+
+local strokeBtn = Instance.new("UIStroke", JoinBtn)
+strokeBtn.Color = Color3.fromRGB(140, 140, 140)
+strokeBtn.Thickness = 0.8
+strokeBtn.Transparency = 0.5
+
+JoinBtn.MouseEnter:Connect(function()
+    JoinBtn.BackgroundColor3 = Color3.fromRGB(75, 75, 75)
+end)
+JoinBtn.MouseLeave:Connect(function()
+    JoinBtn.BackgroundColor3 = Color3.fromRGB(55, 55, 55)
+end)
+
+-- Arrastar
+local dragging = false
+local dragStart, startPos
+
+Frame.InputBegan:Connect(function(input, gp)
+    if gp then return end
+    if input.UserInputType == Enum.UserInputType.MouseButton1 then
+        dragging = true
+        dragStart = input.Position
+        startPos = Frame.Position
+    end
+end)
+
+Frame.InputChanged:Connect(function(input, gp)
+    if dragging and input.UserInputType == Enum.UserInputType.MouseMovement then
+        local delta = input.Position - dragStart
+        Frame.Position = UDim2.new(
+            startPos.X.Scale,
+            startPos.X.Offset + delta.X,
+            startPos.Y.Scale,
+            startPos.Y.Offset + delta.Y
+        )
+    end
+end)
+
+UserInputService.InputEnded:Connect(function(input)
+    if input.UserInputType == Enum.UserInputType.MouseButton1 then
+        dragging = false
+    end
+end)
+
+local PLACE_ID = 126884695634066
+local busy = false
+
+-- Teleport com retry automático
+local function tentarTeleport(serverId)
+    for tentativa = 1, 5 do
+        local ok = pcall(function()
+            TeleportService:TeleportToPlaceInstance(PLACE_ID, serverId, lp)
+        end)
+        if ok then break end
+        task.wait(2)
+    end
+end
+
+JoinBtn.MouseButton1Click:Connect(function()
+    if busy then return end
+    busy = true
+
+    n("Test", "Made By Cadu", 4)
+
+    task.spawn(function()
+        local ok, result = pcall(function()
+            local raw = game:HttpGet(
+                "https://games.roblox.com/v1/games/" .. PLACE_ID .. "/servers/Public?sortOrder=Asc&limit=100"
+            )
+            return HttpService:JSONDecode(raw)
+        end)
+
+        if not ok or not result or not result.data or #result.data == 0 then
+            busy = false
+            return
+        end
+
+        local available = {}
+        for _, server in ipairs(result.data) do
+            if server.id and server.playing and server.maxPlayers and server.playing < server.maxPlayers then
+                table.insert(available, server)
+            end
+        end
+
+        if #available == 0 then
+            busy = false
+            return
+        end
+
+        local chosen = available[math.random(1, #available)]
+        tentarTeleport(chosen.id)
+
+        busy = false
+    end)
+end)
